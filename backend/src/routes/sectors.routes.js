@@ -7,3 +7,5 @@ const router = express.Router()
 router.get("/",authenticateToken,requireClient,sectorscontroller.getSectors);
 
 module.exports = router;
+
+//
