@@ -19,6 +19,10 @@ const sectorSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    active: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true },
 );
