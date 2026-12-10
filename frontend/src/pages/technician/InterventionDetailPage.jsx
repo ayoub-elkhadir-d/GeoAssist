@@ -233,6 +233,7 @@ export default function TechnicianInterventionDetailPage() {
                 setNoteText(event.target.value);
               }}
             />
+            <small className="character-count">{noteText.length}/1000</small>
             <button type="submit" className="primary-button" disabled={saving}>
               {saving ? "Ajout..." : "Ajouter"}
             </button>

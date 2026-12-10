@@ -223,6 +223,7 @@ export default function InterventionDetailPage() {
 
            <textarea id="note-text" rows="3" maxLength="1000" value={noteText} onChange={function (event) { setNoteText(event.target.value); }}
             />
+           <small className="character-count">{noteText.length}/1000</small>
 
             <button className="primary-button" type="submit" disabled={saving}>
               {buttonText}
