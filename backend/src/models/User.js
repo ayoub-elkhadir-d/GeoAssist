@@ -28,6 +28,41 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    available: {
+      type: Boolean,
+      default: false,
+    },
+    position: {
+      type: {
+        type: String,
+        enum: ["Point"],
+      },
+      coordinates: {
+        type: [Number],
+        default: undefined,
+        validate: {
+          validator: (coordinates) =>
+            coordinates == null ||
+            (coordinates.length === 2 &&
+              Number.isFinite(coordinates[0]) &&
+              Number.isFinite(coordinates[1]) &&
+              coordinates[0] >= -180 &&
+              coordinates[0] <= 180 &&
+              coordinates[1] >= -90 &&
+              coordinates[1] <= 90),
+          message: "Position must contain valid [longitude, latitude] coordinates.",
+        },
+      },
+    },
+    positionUpdatedAt: {
+      type: Date,
+      default: null,
+    },
+    activeIntervention: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Intervention",
+      default: null,
+    },
   },
   { timestamps: true },
 );
