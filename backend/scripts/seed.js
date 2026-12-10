@@ -95,7 +95,10 @@ async function seedData() {
         description: "Check the reported pressure drop.",
         status: "open",
         priority: "high",
+        client: sampleClient._id,
         site: sites[0]._id,
+        sector: sector1._id,
+        location: sites[0].location,
       },
       {
         reference: "INT-2",
@@ -103,7 +106,10 @@ async function seedData() {
         description: "Replace the damaged entrance light.",
         status: "in_progress",
         priority: "medium",
+        client: sampleClient._id,
         site: sites[1]._id,
+        sector: sector2._id,
+        location: sites[1].location,
       },
     ]);
 
