@@ -32,6 +32,24 @@ async function updatePosition(technicianId, position) {
 }
 
 async function updateAvailability(technicianId, available) {
+  if (available) {
+    const technicianProfile = await User.findOne({
+      _id: technicianId,
+      role: "technician",
+    }).select("position");
+
+    if (
+      !technicianProfile ||
+      !technicianProfile.position ||
+      !Array.isArray(technicianProfile.position.coordinates) ||
+      technicianProfile.position.coordinates.length !== 2
+    ) {
+      const error = new Error("Save your position before becoming available.");
+      error.statusCode = 409;
+      throw error;
+    }
+  }
+
   const technician = await User.findOneAndUpdate(
     { _id: technicianId, role: "technician" },
     { $set: { available } },
