@@ -26,7 +26,7 @@ async function seedData() {
       role: "technician",
       active: false,
     });
-     await User.create({
+    const sampleClient = await User.create({
       name: "Sample Client 1",
       email: "client1@example.com",
       passwordHash: crypto.randomBytes(32).toString("hex"),
@@ -66,24 +66,24 @@ async function seedData() {
 
     const sites = await Site.insertMany([
       {
-        code: "SITE-1",
         name: "Central Office",
         address: "100 Main Street",
         sector: sector1._id,
+        client: sampleClient._id,
         location: { type: "Point", coordinates: [-6.8498, 34.0209] },
       },
       {
-        code: "SITE-2",
         name: "Riverside Depot",
         address: "25 River Road",
         sector: sector2._id,
+        client: sampleClient._id,
         location: { type: "Point", coordinates: [-6.832, 34.012] },
       },
-         {
-        code: "SITE-3",
+      {
         name: "Riverside Depot",
         address: "25 River Road",
         sector: sector3._id,
+        client: sampleClient._id,
         location: { type: "Point", coordinates: [-6.832, 34.012] },
       },
     ]);
@@ -109,7 +109,7 @@ async function seedData() {
 
     console.log("Seed data added.");
   } catch (error) {
-    console.error("Could not add seed data:", error.message);
+    console.error("Could not add seed data : ", error.message);
     process.exitCode = 1;
   } finally {
     await mongoose.disconnect();

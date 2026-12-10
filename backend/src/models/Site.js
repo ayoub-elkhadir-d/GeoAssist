@@ -2,13 +2,6 @@ const mongoose = require("mongoose");
 
 const siteSchema = new mongoose.Schema(
   {
-    code: {
-      type: String,
-      required: true,
-      unique: true,
-      trim: true,
-      uppercase: true,
-    },
     name: {
       type: String,
       required: true,
@@ -22,6 +15,11 @@ const siteSchema = new mongoose.Schema(
     sector: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Sector",
+      required: true,
+    },
+    client: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
       required: true,
     },
     location: {

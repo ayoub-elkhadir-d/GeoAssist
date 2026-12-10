@@ -2,6 +2,7 @@ const cors = require("cors");
 const express = require("express");
 const authRoutes = require("./routes/auth.routes")
 const sectorsroutes = require("./routes/sectors.routes")
+const sitesroutes = require("./routes/sites.routes")
 const app = express();
 
 app.use(
@@ -12,6 +13,7 @@ app.use(
 app.use(express.json());
 app.use("/api/auth",authRoutes)
 app.use("/api/sectors",sectorsroutes)
+app.use("/api/sites",sitesroutes)
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok", service: "geoassist-api" });
 });
