@@ -43,7 +43,7 @@ async function updateSite(clientId, siteId, updates) {
     const error = new Error(
       "The site's sector and location cannot be changed after its first intervention.",
     );
-    error.statusCode = 404;
+    error.statusCode = 409;
     throw error;
   }
 
