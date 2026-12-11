@@ -82,8 +82,144 @@ async function getInterventionById(userId, role, interventionId) {
   return intervention;
 }
 
+async function getEligibleTechnician(technicianId) {
+  const technician = await User.findOne({
+    _id: technicianId,
+    role: "technician",
+  });
+
+  if (!technician) {
+    throw makeError("Technician not found.", 404);
+  }
+  if (!technician.available) {
+    throw makeError("Set yourself as available first.", 409);
+  }
+  if (
+    !technician.position ||
+    !Array.isArray(technician.position.coordinates) ||
+    technician.position.coordinates.length !== 2
+  ) {
+    throw makeError(
+      "Save your position before searching or claiming work.",
+      409,
+    );
+  }
+  const activeMission = await Intervention.exists({
+    assignedTo: technicianId,
+    status: { $in: ["assigned", "in_progress"] },
+  });
+  if (technician.activeIntervention || activeMission) {
+    throw makeError("Finish your active intervention first.", 409);
+  }
+
+  return technician;
+}
+
+async function findNearbyInterventions(technicianId, radiusKm) {
+  const technician = await getEligibleTechnician(technicianId);
+  return Intervention.aggregate([
+    {
+      $geoNear: {
+        near: technician.position,
+        key: "location",
+        distanceField: "distanceMeters",
+        maxDistance: radiusKm * 1000,
+        spherical: true,
+        query: { status: "open" },
+      },
+    },
+    {
+      $lookup: {
+        from: "sites",
+        localField: "site",
+        foreignField: "_id",
+        as: "site",
+      },
+    },
+    { $unwind: "$site" },
+    {
+      $lookup: {
+        from: "sectors",
+        localField: "sector",
+        foreignField: "_id",
+        as: "sector",
+      },
+    },
+    { $unwind: "$sector" },
+    {
+      $project: {
+        _id: 1,
+        title: 1,
+        siteName: "$site.name",
+        sector: "$sector.name",
+        location: 1,
+        distanceKm: { $divide: ["$distanceMeters", 1000] },
+      },
+    },
+    { $limit: 5 },
+  ]);
+}
+
+async function claimIntervention(technicianId, interventionId, radiusKm) {
+  const technician = await getEligibleTechnician(technicianId);
+  const reservation = await User.findOneAndUpdate(
+    {
+      _id: technicianId,
+      role: "technician",
+      available: true,
+      activeIntervention: null,
+    },
+    { $set: { activeIntervention: interventionId } },
+    { new: true },
+  );
+
+  if (!reservation) {
+    throw makeError(
+      "Technician is unavailable or already has an active intervention.",
+      409,
+    );
+  }
+
+  const radiusRadians = radiusKm / 6378.1;
+  try {
+    const intervention = await Intervention.findOneAndUpdate(
+      {
+        _id: interventionId,
+        status: "open",
+        location: {
+          $geoWithin: {
+            $centerSphere: [technician.position.coordinates, radiusRadians],
+          },
+        },
+      },
+      {
+        $set: { status: "assigned", assignedTo: technicianId },
+        $push: { history: { status: "assigned", actor: technicianId } },
+      },
+      { new: true, runValidators: true },
+    );
+
+    if (!intervention) {
+      throw makeError(
+        "Intervention is no longer available or is outside your radius.",
+        409,
+      );
+    }
+
+    return intervention;
+  } catch (error) {
+    await User.updateOne(
+      { _id: technicianId, activeIntervention: interventionId },
+      { $set: { activeIntervention: null } },
+    );
+    throw error;
+  }
+}
+
 module.exports = {
   createIntervention,
   getMyInterventions,
   getInterventionById,
+  findNearbyInterventions,
+  claimIntervention,
 };
