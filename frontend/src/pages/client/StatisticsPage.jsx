@@ -24,7 +24,7 @@ export default function StatisticsPage() {
       }
 
       const result = await getStatistics(filters);
-      setSectorStats(result.sectors);
+      setSectorStats(Array.isArray(result?.sectors) ? result.sectors : []);
     } catch (requestError) {
       let message = "Impossible de charger les statistiques.";
       if (requestError.response?.data?.error) {
