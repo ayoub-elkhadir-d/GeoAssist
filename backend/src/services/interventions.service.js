@@ -264,6 +264,35 @@ async function updateInterventionStatus(technicianId, interventionId, status) {
   return intervention;
 }
 
+async function addInterventionNote(userId, role, interventionId, text) {
+  const query = {
+    _id: interventionId,
+    status: { $ne: "completed" },
+  };
+
+  if (role === "client") {
+    query.client = userId;
+  } else {
+    query.assignedTo = userId;
+  }
+
+  const intervention = await Intervention.findOneAndUpdate(
+    query,
+    { $push: { notes: { text, author: userId } } },
+    { new: true, runValidators: true },
+  );
+
+  if (!intervention) {
+    const found = await Intervention.exists({ _id: interventionId });
+    if (!found) {
+      throw makeError("Intervention not found.", 404);
+    }
+    throw makeError("You cannot add a note to this intervention.", 403);
+  }
+
+  return intervention.notes[intervention.notes.length - 1];
+}
+
 module.exports = {
   createIntervention,
   getMyInterventions,
@@ -271,4 +300,5 @@ module.exports = {
   findNearbyInterventions,
   claimIntervention,
   updateInterventionStatus,
+  addInterventionNote,
 };
