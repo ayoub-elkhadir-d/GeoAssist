@@ -40,14 +40,20 @@ export default function MissionsPage() {
 
       {error !== "" && <div className="alert alert-error">{error}</div>}
 
-      {interventions.length === 0 && (
+      {interventions.filter(function (item) {
+        return item.status !== "completed";
+      }).length === 0 && (
         <EmptyState text="Aucune intervention assignée." />
       )}
 
-      {interventions.length > 0 && (
+      {interventions.filter(function (item) {
+        return item.status !== "completed";
+      }).length > 0 && (
         <section className="panel">
           <div className="intervention-list">
-            {interventions.map(function (intervention) {
+            {interventions.filter(function (item) {
+              return item.status !== "completed";
+            }).map(function (intervention) {
               let siteName = "Site";
               if (intervention.site?.name) {
                 siteName = intervention.site.name;
