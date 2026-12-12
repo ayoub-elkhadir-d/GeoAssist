@@ -216,10 +216,59 @@ async function claimIntervention(technicianId, interventionId, radiusKm) {
   }
 }
 
+async function updateInterventionStatus(technicianId, interventionId, status) {
+  const current = await Intervention.findOne({
+    _id: interventionId,
+    assignedTo: technicianId,
+  });
+
+  if (!current) {
+    throw makeError("Intervention not found.", 404);
+  }
+
+  let validTransition = false;
+  if (current.status === "assigned" && status === "in_progress") {
+    validTransition = true;
+  }
+  if (current.status === "in_progress" && status === "completed") {
+    validTransition = true;
+  }
+
+  if (!validTransition) {
+    throw makeError("Invalid status transition.", 409);
+  }
+
+  const update = {
+    $set: { status },
+    $push: { history: { status, actor: technicianId } },
+  };
+  if (status === "completed") update.$set.closedAt = new Date();
+
+  const intervention = await Intervention.findOneAndUpdate(
+    { _id: interventionId, assignedTo: technicianId, status: current.status },
+    update,
+    { new: true, runValidators: true },
+  );
+
+  if (!intervention) {
+    throw makeError("Intervention status changed; reload and try again.", 409);
+  }
+
+  if (status === "completed") {
+    await User.updateOne(
+      { _id: technicianId, activeIntervention: interventionId },
+      { $set: { activeIntervention: null } },
+    );
+  }
+
+  return intervention;
+}
+
 module.exports = {
   createIntervention,
   getMyInterventions,
   getInterventionById,
   findNearbyInterventions,
   claimIntervention,
+  updateInterventionStatus,
 };
