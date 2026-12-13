@@ -32,8 +32,16 @@ const siteSchema = new mongoose.Schema(
         type: [Number],
         required: true,
         validate: {
-          validator: (coordinates) => coordinates.length === 2,
-          message: "Location must contain longitude and latitude.",
+          validator: (coordinates) =>
+            Array.isArray(coordinates) &&
+            coordinates.length === 2 &&
+            Number.isFinite(coordinates[0]) &&
+            Number.isFinite(coordinates[1]) &&
+            coordinates[0] >= -180 &&
+            coordinates[0] <= 180 &&
+            coordinates[1] >= -90 &&
+            coordinates[1] <= 90,
+          message: "Location must contain valid [longitude, latitude] coordinates.",
         },
       },
     },
