@@ -1,7 +1,6 @@
-import { createContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getCurrentUser, logoutUser } from "../services/auth.service";
-
-export const AuthContext = createContext(null);
+import { AuthContext } from "./auth-context";
 
 function readSavedSession() {
   const token = localStorage.getItem("geoassist_token");
